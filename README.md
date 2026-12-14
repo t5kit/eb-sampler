@@ -22,6 +22,19 @@ so it unmasks many tokens when the model is confident and few when it is not
 (Algorithm 1 of the paper). It is a drop-in replacement for top-k unmasking and needs
 no retraining.
 
+### Related implementation
+
+Hugging Face [diffusers](https://github.com/huggingface/diffusers) also implements this
+method as `EntropyBoundScheduler`
+([`scheduling_entropy_bound.py`](https://github.com/huggingface/diffusers/blob/main/src/diffusers/schedulers/scheduling_entropy_bound.py),
+added in [PR #13986](https://github.com/huggingface/diffusers/pull/13986)). It is part of
+the DiffusionGemma pipeline and includes a temperature schedule. If you use DiffusionGemma,
+use that one.
+
+This repository is a small standalone version: a single `sample` function that works
+with LLaDA and Dream (or any model that maps tokens to logits), plus a HumanEval script
+for comparing it with Top-k unmasking.
+
 ## Results
 
 HumanEval, all 164 problems, LLaDA-8B-Instruct, greedy decoding (temperature 0),
