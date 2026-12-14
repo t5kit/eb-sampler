@@ -1,0 +1,25 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0e131c; }
+body {
+  color: #efefef;
+  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: Menlo, "SF Mono", monospace; }
+.muted { color: #9c9c9c; }
+.accent { color: #5aa5f3; }
+
+/* token cells */
+.row { display: flex; gap: 8px; align-items: center; }
+.cell {
+  height: 44px; min-width: 44px; padding: 0 10px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Menlo, "SF Mono", monospace; font-size: 18px;
+}
+.cell.masked { border: 2px dashed #3c4556; color: #586174; }
+.cell.old    { background: #1c3a5e; color: #b7d3f5; }
+.cell.new    { background: #338ced; color: #ffffff; font-weight: 600; }
+.steplabel { width: 78px; font-size: 15px; color: #9c9c9c; }
+.count { margin-left: 14px; font-size: 15px; color: #9c9c9c; white-space: nowrap; }
+.count b { color: #efefef; font-weight: 600; }

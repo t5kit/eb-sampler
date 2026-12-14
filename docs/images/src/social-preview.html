@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1280px; height: 640px; overflow: hidden; padding: 72px 88px; display: flex; flex-direction: column; justify-content: space-between; }
+  h1 { font-size: 84px; font-weight: 700; letter-spacing: -2px; }
+  .tag { margin-top: 12px; font-size: 30px; color: #d6d6d6; }
+  #steps { display: flex; flex-direction: column; gap: 12px; }
+  .foot { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; }
+  .foot b { color: #5aa5f3; font-weight: 600; }
+</style></head>
+<body>
+  <div>
+    <h1>eb-sampler</h1>
+    <div class="tag">Entropy Bounded unmasking for masked diffusion LMs</div>
+  </div>
+  <div id="steps"></div>
+  <div class="foot">
+    <div><b>2.3–3.8× fewer model calls</b> on HumanEval with LLaDA-8B</div>
+    <div class="muted">Unofficial · arXiv:2505.24857</div>
+  </div>
+  <script src="tokens.js"></script>
+  <script>drawSteps(document.getElementById("steps"), {counts: true});</script>
+</body></html>

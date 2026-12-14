@@ -1,5 +1,7 @@
 # eb-sampler
 
+![eb-sampler: Entropy Bounded unmasking for masked diffusion language models](docs/images/banner.png)
+
 Unofficial PyTorch implementation of **EB-Sampler** (Entropy Bounded unmasking) from
 
 > Heli Ben-Hamu, Itai Gat, Daniel Severo, Niklas Nolte, Brian Karrer.
@@ -21,6 +23,8 @@ sum(H_U) - max(H_U) <= gamma
 so it unmasks many tokens when the model is confident and few when it is not
 (Algorithm 1 of the paper). It is a drop-in replacement for top-k unmasking and needs
 no retraining.
+
+![One model call of EB-Sampler, and model calls per problem on HumanEval](docs/images/how-it-works.png)
 
 ### Related implementation
 

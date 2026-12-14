@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1200px; padding: 48px 56px 52px; }
+  h2 { font-size: 26px; font-weight: 650; }
+  .sub { margin-top: 6px; font-size: 16px; color: #9c9c9c; }
+  .panel + .panel { margin-top: 44px; padding-top: 40px; border-top: 1px solid #262d3a; }
+
+  table { margin-top: 24px; border-collapse: separate; border-spacing: 8px 6px; margin-left: -8px; }
+  th { text-align: left; font-weight: 400; font-size: 15px; color: #9c9c9c; padding-right: 10px; white-space: nowrap; }
+  td { text-align: center; font-family: Menlo, monospace; font-size: 16px; }
+  td.cell { width: 104px; height: 46px; display: table-cell; vertical-align: middle; border-radius: 8px; }
+  td.sel  { background: #338ced; color: #fff; font-weight: 600; }
+  td.keep { border: 2px dashed #3c4556; color: #7a8396; }
+  td.ok   { color: #5aa5f3; }
+  td.no   { color: #7a8396; }
+  .rule { margin-top: 20px; font-size: 18px; line-height: 1.55; }
+  .rule .f { font-family: Menlo, monospace; background: #1a2130; padding: 2px 8px; border-radius: 6px; }
+  .legend { margin-top: 14px; display: flex; gap: 24px; font-size: 15px; color: #9c9c9c; align-items: center; }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; }
+
+  .bars { margin-top: 26px; display: grid; grid-template-columns: 150px 1fr; row-gap: 14px; column-gap: 16px; align-items: center; }
+  .bl { font-size: 17px; }
+  .track { display: flex; align-items: center; gap: 14px; }
+  .bar { height: 30px; border-radius: 0 4px 4px 0; }
+  .val { font-size: 16px; white-space: nowrap; }
+  .val b { font-weight: 600; }
+  .note { margin-top: 18px; font-size: 14px; color: #9c9c9c; }
+</style></head>
+<body>
+  <div class="panel">
+    <h2>One model call of EB-Sampler</h2>
+    <div class="sub">Masked positions, sorted from most to least confident (lowest entropy first). Example numbers, γ = 0.01.</div>
+    <table id="t"></table>
+    <div class="rule">Unmask the longest prefix with <span class="f">sum(H) − max(H) ≤ γ</span> (always at least one token).
+      Here that is <b>4 tokens</b> in one call; Top-1 would unmask only <b>1</b>.</div>
+    <div class="legend">
+      <span><span class="sw" style="background:#338ced"></span>unmasked in this call</span>
+      <span><span class="sw" style="border:2px dashed #3c4556"></span>stays masked for a later call</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Model calls per problem on HumanEval</h2>
+    <div class="sub">All 164 problems · LLaDA-8B-Instruct · greedy · gen_length 256 · block 32 · this repository's run</div>
+    <div class="bars" id="b"></div>
+    <div class="note">Fewer calls = faster. The three samplers gave the same pass/fail result on 161 of 164 problems.</div>
+  </div>
+
+<script>
+const toks = ["return", "a", "+", "b", "\\n", "#", "if", "pass"];
+const H    = [0.001, 0.002, 0.004, 0.006, 0.030, 0.41, 0.92, 1.70];
+const gamma = 0.01;
+const fmt = v => v === 0 ? "0" : v < 0.1 ? v.toFixed(3) : v.toFixed(2);
+let sum = 0, mx = 0, stop = false;
+const rows = { tok: [], h: [], s: [], ok: [] };
+toks.forEach((t, i) => {
+  sum += H[i]; mx = Math.max(mx, H[i]);
+  const s = sum - mx;
+  const pass = !stop && (s <= gamma || i === 0);
+  if (!pass) stop = true;
+  rows.tok.push(`<td class="cell ${pass ? "sel" : "keep"}">${t}</td>`);
+  rows.h.push(`<td>${fmt(H[i])}</td>`);
+  rows.s.push(`<td>${fmt(s)}</td>`);
+  rows.ok.push(`<td class="${pass ? "ok" : "no"}">${pass ? "✓ ≤ γ" : (s > gamma && !rows.ok.some(x => x.includes("&gt;")) ? "✗ &gt; γ" : "")}</td>`);
+});
+document.getElementById("t").innerHTML =
+  `<tr><th>token</th>${rows.tok.join("")}</tr>` +
+  `<tr><th>entropy H</th>${rows.h.join("")}</tr>` +
+  `<tr><th>sum − max so far</th>${rows.s.join("")}</tr>` +
+  `<tr><th></th>${rows.ok.join("")}</tr>`;
+
+// Measured results (README table).
+const data = [
+  { name: "Top-1",        nfe: 217.6, pass: "40.2%", color: "#6b7385" },
+  { name: "EB, γ = 0.01", nfe: 94.8,  pass: "39.6%", color: "#338ced" },
+  { name: "EB, γ = 0.1",  nfe: 57.2,  pass: "39.6%", color: "#338ced" },
+];
+const maxW = 640;
+document.getElementById("b").innerHTML = data.map(d =>
+  `<div class="bl">${d.name}</div>
+   <div class="track"><div class="bar" style="width:${d.nfe / 217.6 * maxW}px;background:${d.color}"></div>
+   <div class="val"><b>${d.nfe}</b> calls <span class="muted">· ${(217.6 / d.nfe).toFixed(2)}× · pass@1 ${d.pass}</span></div></div>`
+).join("");
+</script>
+</body></html>
